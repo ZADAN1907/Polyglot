@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Polyglot — Çok Dilli Sesli Çevirmen</title>
+<style>
+  :root{
+    --bg-1:#0a0f0d;
+    --bg-2:#0d1512;
+    --panel:#121a17;
+    --panel-2:#0e1512;
+    --line:#223029;
+    --line-soft:#1a241f;
+    --accent:#3ee08c;
+    --accent-soft:rgba(62,224,140,0.14);
+    --amber:#e0b23e;
+    --text:#eef2ef;
+    --muted:#8ea298;
+    --muted-2:#5f7269;
+    --radius-lg:20px;
+    --radius-md:14px;
+    --radius-sm:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% -10%, rgba(62,224,140,0.08), transparent 40%),
+      radial-gradient(circle at 90% 105%, rgba(224,178,62,0.07), transparent 40%),
+      linear-gradient(180deg,var(--bg-1),var(--bg-2));
+    color:var(--text);
+    font-family:'Segoe UI',ui-sans-serif,system-ui,-apple-system,sans-serif;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+
+  .shell{
+    width:100%;
+    max-width:640px;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    padding:22px 20px 28px;
+  }
+
+  header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:22px;
+  }
+  .logo-icon{width:34px;height:34px;flex:none;}
+  header h1{
+    font-size:19px;
+    margin:0;
+    font-weight:700;
+    letter-spacing:.2px;
+  }
+  header p{
+    margin:2px 0 0;
+    font-size:12px;
+    color:var(--muted);
+  }
+
+  /* dil seçim barı */
+  .lang-bar{
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    gap:10px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius-lg);
+    padding:14px;
+    margin-bottom:18px;
+  }
+  .lang-select{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--panel-2);
+    border:1px solid var(--line-soft);
+    border-radius:var(--radius-md);
+    padding:10px 12px;
+    min-width:0;
+  }
+  .lang-select svg{flex:none; width:20px; height:20px; color:var(--accent);}
+  .lang-select select{
+    appearance:none;
+    background:none;
+    border:none;
+    color:var(--text);
+    font-size:14.5px;
+    font-weight:600;
+    width:100%;
+    min-width:0;
+    cursor:pointer;
+  }
+  .lang-select select:focus{outline:none;}
+  .lang-select option{background:var(--panel-2); color:var(--text);}
+
+  #swapBtn{
+    background:var(--panel-2);
+    border:1px solid var(--line-soft);
+    color:var(--accent);
+    width:40px;height:40px;
+    border-radius:50%;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:.2s;
+    flex:none;
+  }
+  #swapBtn svg{width:18px;height:18px;}
+  #swapBtn:hover{border-color:var(--accent); transform:rotate(180deg); background:var(--accent-soft);}
+  #swapBtn:focus-visible, .lang-select select:focus-visible, #micBtn:focus-visible{
+    outline:2px solid var(--accent); outline-offset:2px;
+  }
+
+  /* mikrofon alanı */
+  .stage{
+    flex:none;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:26px 0 18px;
+  }
+  #micBtn{
+    width:104px;height:104px;
+    border-radius:50%;
+    border:2px solid var(--line);
+    cursor:pointer;
+    background:linear-gradient(145deg,#17211d,#0f1613);
+    color:var(--text);
+    position:relative;
+    display:flex;align-items:center;justify-content:center;
+    transition:.2s;
+  }
+  #micBtn svg{width:38px;height:38px; color:var(--text);}
+  #micBtn:hover{border-color:var(--accent);}
+  #micBtn:disabled{opacity:.55; cursor:default;}
+  #micBtn.live{
+    border-color:var(--accent);
+    animation:pulse 1.4s infinite;
+  }
+  #micBtn.live svg{color:var(--accent);}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(62,224,140,0.45);}
+    70%{box-shadow:0 0 0 26px rgba(62,224,140,0);}
+    100%{box-shadow:0 0 0 0 rgba(62,224,140,0);}
+  }
+  .status{
+    margin-top:14px;
+    font-size:13px;
+    color:var(--muted);
+    min-height:18px;
+    letter-spacing:.2px;
+    text-align:center;
+  }
+
+  /* ses asistanı kontrol satırı: sürekli dinleme + konuşma hızı */
+  .assist-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    margin-top:14px;
+    flex-wrap:wrap;
+  }
+  .pill-toggle{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:8px 14px;
+    font-size:12.5px;
+    color:var(--muted);
+    cursor:pointer;
+    transition:.2s;
+    user-select:none;
+  }
+  .pill-toggle svg{width:14px;height:14px;flex:none;}
+  .pill-toggle.active{
+    border-color:var(--accent);
+    color:var(--accent);
+    background:var(--accent-soft);
+  }
+  .pill-toggle.active .dot{background:var(--accent); box-shadow:0 0 0 3px rgba(62,224,140,0.25);}
+  .rate-ctrl{
+    display:flex;
+    align-items:center;
+    gap:2px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:4px;
+  }
+  .rate-ctrl button{
+    width:26px;height:26px;
+    border-radius:50%;
+    border:none;
+    background:transparent;
+    color:var(--muted);
+    font-size:15px;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:.2s;
+  }
+  .rate-ctrl button:hover{background:var(--accent-soft); color:var(--accent);}
+  .rate-ctrl span{
+    font-size:12px;
+    color:var(--muted);
+    min-width:34px;
+    text-align:center;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .type-row{
+    display:flex;
+    gap:10px;
+    margin:16px 0 22px;
+  }
+  .type-row input{
+    flex:1;
+    min-width:0;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius-md);
+    padding:12px 14px;
+    color:var(--text);
+    font-size:14.5px;
+    font-family:inherit;
+  }
+  .type-row input::placeholder{color:var(--muted-2);}
+  .type-row input:focus{outline:none; border-color:var(--accent);}
+  .type-row button{
+    flex:none;
+    width:44px;height:44px;
+    border-radius:var(--radius-md);
+    border:1px solid var(--line);
+    background:var(--panel);
+    color:var(--accent);
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:.2s;
+  }
+  .type-row button svg{width:19px;height:19px;}
+  .type-row button:hover{border-color:var(--accent); background:var(--accent-soft);}
+  .type-row button:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+
+  /* metin panelleri */
+  .panels{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius-lg);
+    padding:16px 18px;
+    min-height:88px;
+  }
+  .panel .k{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:11px;
+    letter-spacing:1.2px;
+    text-transform:uppercase;
+    color:var(--muted-2);
+    margin-bottom:8px;
+  }
+  .panel .k b{color:var(--muted); font-weight:700;}
+  .panel .txt{font-size:17px; line-height:1.5; word-wrap:break-word;}
+  .panel.out{border-color:rgba(62,224,140,0.28); background:linear-gradient(180deg,var(--panel),#101a15);}
+  .panel.out .txt{color:var(--accent);}
+  .replay{
+    background:none; border:none; color:var(--muted); cursor:pointer;
+    font-size:12.5px; display:flex; align-items:center; gap:5px; padding:2px;
+  }
+  .replay svg{width:14px;height:14px;}
+  .replay:hover{color:var(--accent);}
+
+  footer{
+    margin-top:18px;
+    text-align:center;
+    font-size:11.5px;
+    color:var(--muted-2);
+  }
+  footer b{color:var(--amber);}
+
+  @media (max-width:420px){
+    .lang-bar{grid-template-columns:1fr auto 1fr; padding:10px;}
+    .lang-select{padding:8px 10px;}
+    .lang-select select{font-size:13px;}
+    #micBtn{width:92px;height:92px;}
+    .panel .txt{font-size:15.5px;}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <svg class="logo-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="24" cy="24" r="21" stroke="#3ee08c" stroke-width="2.5"/>
+      <path d="M8 24h32M24 8c5 5 7 10.5 7 16s-2 11-7 16c-5-5-7-10.5-7-16s2-11 7-16Z" stroke="#3ee08c" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <h1>Polyglot</h1>
+      <p>çok dilli sesli çevirmen</p>
+    </div>
+  </header>
+
+  <div class="lang-bar">
+    <div class="lang-select">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z" stroke="currentColor" stroke-width="1.8"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <select id="srcLang" aria-label="Kaynak dil"></select>
+    </div>
+    <button id="swapBtn" title="Yönü değiştir" aria-label="Dilleri değiştir">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 7h11l-3-3M17 17H6l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="lang-select">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.5 2.7 3.8 6 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-6-3.8-9s1.3-6.3 3.8-9Z" stroke="currentColor" stroke-width="1.8"/></svg>
+      <select id="dstLang" aria-label="Hedef dil"></select>
+    </div>
+  </div>
+
+  <div class="stage">
+    <button id="micBtn" aria-label="Konuşmayı başlat">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="9" y="2" width="6" height="12" rx="3" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="status" id="status">Önce hedef dili seç</div>
+
+    <div class="assist-row">
+      <div class="pill-toggle" id="continuousToggle" role="button" tabindex="0" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle class="dot" cx="12" cy="12" r="5" fill="currentColor"/></svg>
+        <span>Sürekli dinleme</span>
+      </div>
+      <div class="rate-ctrl" aria-label="Konuşma hızı">
+        <button id="rateDown" aria-label="Hızı azalt">−</button>
+        <span id="rateVal">1.0x</span>
+        <button id="rateUp" aria-label="Hızı artır">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="type-row">
+    <input id="typeInput" type="text" placeholder="ya da yazarak çevir..." autocomplete="off">
+    <button id="typeBtn" aria-label="Yazıyı çevir">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 12h14M12 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <div class="panels">
+    <div class="panel in">
+      <div class="k"><span>ALGILANAN</span> <b id="srcLabel"></b></div>
+      <div class="txt" id="srcText">—</div>
+    </div>
+    <div class="panel out">
+      <div class="k">
+        <span id="dstLabel">ÇEVİRİ</span>
+        <button class="replay" id="replayBtn">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 12a8 8 0 1 1 2.5 5.8M4 12V6M4 12h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          tekrar oynat
+        </button>
+      </div>
+      <div class="txt" id="dstText">—</div>
+    </div>
+  </div>
+
+
+</div>
+
+<script>
+const LANGUAGES = [
+  { id:'af',    name:'Afrikanca',              speech:'af-ZA',    mm:'af' },
+  { id:'de',    name:'Almanca',                speech:'de-DE',    mm:'de' },
+  { id:'sq',    name:'Arnavutça',              speech:'sq-AL',    mm:'sq' },
+  { id:'bn',    name:'Bengalce',               speech:'bn-BD',    mm:'bn' },
+  { id:'bs',    name:'Boşnakça',               speech:'bs-BA',    mm:'bs' },
+  { id:'bg',    name:'Bulgarca',               speech:'bg-BG',    mm:'bg' },
+  { id:'cs',    name:'Çekçe',                  speech:'cs-CZ',    mm:'cs' },
+  { id:'zh',    name:'Çince (Basitleştirilmiş)', speech:'zh-CN',  mm:'zh-CN' },
+  { id:'zh-tw', name:'Çince (Geleneksel)',     speech:'zh-TW',    mm:'zh-TW' },
+  { id:'da',    name:'Danca',                  speech:'da-DK',    mm:'da' },
+  { id:'id',    name:'Endonezce',              speech:'id-ID',    mm:'id' },
+  { id:'et',    name:'Estonca',                speech:'et-EE',    mm:'et' },
+  { id:'tl',    name:'Filipince',              speech:'fil-PH',   mm:'tl' },
+  { id:'fi',    name:'Fince',                  speech:'fi-FI',    mm:'fi' },
+  { id:'fr',    name:'Fransızca',              speech:'fr-FR',    mm:'fr' },
+  { id:'cy',    name:'Galce',                  speech:'cy-GB',    mm:'cy' },
+  { id:'gu',    name:'Gujaratça',              speech:'gu-IN',    mm:'gu' },
+  { id:'hr',    name:'Hırvatça',               speech:'hr-HR',    mm:'hr' },
+  { id:'hi',    name:'Hintçe',                 speech:'hi-IN',    mm:'hi' },
+  { id:'nl',    name:'Hollandaca',             speech:'nl-NL',    mm:'nl' },
+  { id:'he',    name:'İbranice',               speech:'he-IL',    mm:'he' },
+  { id:'en',    name:'İngilizce',              speech:'en-US',    mm:'en' },
+  { id:'es',    name:'İspanyolca',             speech:'es-ES',    mm:'es' },
+  { id:'sv',    name:'İsveççe',                speech:'sv-SE',    mm:'sv' },
+  { id:'it',    name:'İtalyanca',              speech:'it-IT',    mm:'it' },
+  { id:'is',    name:'İzlandaca',              speech:'is-IS',    mm:'is' },
+  { id:'ja',    name:'Japonca',                speech:'ja-JP',    mm:'ja' },
+  { id:'kn',    name:'Kannada',                speech:'kn-IN',    mm:'kn' },
+  { id:'km',    name:'Khmerce',                speech:'km-KH',    mm:'km' },
+  { id:'ko',    name:'Korece',                 speech:'ko-KR',    mm:'ko' },
+  { id:'lv',    name:'Letonca',                speech:'lv-LV',    mm:'lv' },
+  { id:'lt',    name:'Litvanca',               speech:'lt-LT',    mm:'lt' },
+  { id:'hu',    name:'Macarca',                speech:'hu-HU',    mm:'hu' },
+  { id:'ms',    name:'Malayca',                speech:'ms-MY',    mm:'ms' },
+  { id:'ml',    name:'Malayalam',              speech:'ml-IN',    mm:'ml' },
+  { id:'mr',    name:'Marathi',                speech:'mr-IN',    mm:'mr' },
+  { id:'my',    name:'Myanmarca (Birmanca)',   speech:'my-MM',    mm:'my' },
+  { id:'ne',    name:'Nepalce',                speech:'ne-NP',    mm:'ne' },
+  { id:'no',    name:'Norveççe',               speech:'nb-NO',    mm:'no' },
+  { id:'pl',    name:'Lehçe',                  speech:'pl-PL',    mm:'pl' },
+  { id:'pt',    name:'Portekizce (Portekiz)',  speech:'pt-PT',    mm:'pt' },
+  { id:'pt-br', name:'Portekizce (Brezilya)',  speech:'pt-BR',    mm:'pt-BR' },
+  { id:'pa',    name:'Pencapça',               speech:'pa-IN',    mm:'pa' },
+  { id:'ro',    name:'Romence',                speech:'ro-RO',    mm:'ro' },
+  { id:'ru',    name:'Rusça',                  speech:'ru-RU',    mm:'ru' },
+  { id:'sr',    name:'Sırpça',                 speech:'sr-RS',    mm:'sr' },
+  { id:'si',    name:'Sinhala',                speech:'si-LK',    mm:'si' },
+  { id:'sk',    name:'Slovakça',               speech:'sk-SK',    mm:'sk' },
+  { id:'sw',    name:'Svahili',                speech:'sw-KE',    mm:'sw' },
+  { id:'ta',    name:'Tamilce',                speech:'ta-IN',    mm:'ta' },
+  { id:'th',    name:'Tayca',                  speech:'th-TH',    mm:'th' },
+  { id:'te',    name:'Telugu',                 speech:'te-IN',    mm:'te' },
+  { id:'tr',    name:'Türkçe',                 speech:'tr-TR',    mm:'tr' },
+  { id:'uk',    name:'Ukraynaca',              speech:'uk-UA',    mm:'uk' },
+  { id:'ur',    name:'Urduca',                 speech:'ur-PK',    mm:'ur' },
+  { id:'vi',    name:'Vietnamca',              speech:'vi-VN',    mm:'vi' },
+  { id:'el',    name:'Yunanca',                speech:'el-GR',    mm:'el' }
+];
+const byId = id => LANGUAGES.find(l => l.id === id);
+
+const srcSelect = document.getElementById('srcLang');
+const dstSelect = document.getElementById('dstLang');
+LANGUAGES.forEach(l => {
+  srcSelect.insertAdjacentHTML('beforeend', `<option value="${l.id}">${l.name}</option>`);
+  dstSelect.insertAdjacentHTML('beforeend', `<option value="${l.id}">${l.name}</option>`);
+});
+dstSelect.insertAdjacentHTML('afterbegin', `<option value="" disabled selected>Hedef dil seç</option>`);
+
+// Kaynak dili tarayıcı/ülke diline göre otomatik seç
+function detectSourceLang(){
+  const navLangs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'tr'];
+  for(const nl of navLangs){
+    const base = nl.split('-')[0].toLowerCase();
+    const match = LANGUAGES.find(l => l.id === base);
+    if(match) return match.id;
+  }
+  return 'tr';
+}
+srcSelect.value = detectSourceLang();
+
+const micBtn = document.getElementById('micBtn');
+const statusEl = document.getElementById('status');
+// Kullanıcıya görünen panel kaldırıldı — teşhis bilgisi artık sadece
+// tarayıcı konsoluna yazılıyor (F12 > Console), arayüzde yer kaplamıyor.
+function debugLog(msg){
+  console.debug('[TTS]', msg);
+}
+const srcText = document.getElementById('srcText');
+const dstText = document.getElementById('dstText');
+const srcLabel = document.getElementById('srcLabel');
+const dstLabel = document.getElementById('dstLabel');
+const swapBtn = document.getElementById('swapBtn');
+const replayBtn = document.getElementById('replayBtn');
+
+let lastTranslation = { text:'', lang:'de-DE', mm:'de', name:'' };
+let isListening = false;
+
+// --- Ses asistanı: sürekli dinleme + konuşma hızı + sesli komutlar ---
+const continuousToggle = document.getElementById('continuousToggle');
+const rateDownBtn = document.getElementById('rateDown');
+const rateUpBtn = document.getElementById('rateUp');
+const rateValEl = document.getElementById('rateVal');
+
+let continuousMode = false;
+let speechRate = 1.0;
+
+function setContinuous(on){
+  continuousMode = on;
+  continuousToggle.classList.toggle('active', on);
+  continuousToggle.setAttribute('aria-pressed', String(on));
+}
+continuousToggle.addEventListener('click', () => setContinuous(!continuousMode));
+continuousToggle.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); setContinuous(!continuousMode); }
+});
+
+function setRate(r){
+  speechRate = Math.min(2, Math.max(0.5, Math.round(r*10)/10));
+  rateValEl.textContent = speechRate.toFixed(1) + 'x';
+}
+rateDownBtn.addEventListener('click', () => setRate(speechRate - 0.1));
+rateUpBtn.addEventListener('click', () => setRate(speechRate + 0.1));
+
+// küçük "beep" — dinleme başlarken/biterken sesli geri bildirim
+let beepCtx = null;
+function beep(freq, dur){
+  try{
+    beepCtx = beepCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = beepCtx.createOscillator();
+    const gain = beepCtx.createGain();
+    osc.frequency.value = freq;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0.06, beepCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, beepCtx.currentTime + dur);
+    osc.connect(gain).connect(beepCtx.destination);
+    osc.start();
+    osc.stop(beepCtx.currentTime + dur);
+  }catch(e){}
+}
+
+// tıklanan/sesli söylenen komutları yorumlar. Eşleşme varsa true döner (çeviriye gitmez)
+function tryHandleCommand(said){
+  const s = said.trim().toLowerCase().replace(/[.!?]/g,'');
+
+  if(['tekrar oynat','tekrar söyle','tekrar çal'].some(p => s.includes(p))){
+    if(lastTranslation.text) speak(lastTranslation.text, lastTranslation.lang, lastTranslation.mm);
+    else statusEl.textContent = 'Önce bir çeviri yap';
+    return true;
+  }
+  if(['dilleri değiştir','dili değiştir','değiştir'].some(p => s.includes(p)) && dstSelect.value){
+    swapBtn.click();
+    return true;
+  }
+  if(['sürekli dinlemeyi aç','sürekli dinleme aç','sürekli dinlemeyi başlat'].some(p => s.includes(p))){
+    setContinuous(true);
+    statusEl.textContent = 'Sürekli dinleme açık';
+    return true;
+  }
+  if(['sürekli dinlemeyi kapat','sürekli dinleme kapat','sürekli dinlemeyi durdur'].some(p => s.includes(p))){
+    setContinuous(false);
+    statusEl.textContent = 'Sürekli dinleme kapalı';
+    return true;
+  }
+  if(['hızlı konuş','daha hızlı konuş','hızını artır'].some(p => s.includes(p))){
+    setRate(speechRate + 0.2);
+    statusEl.textContent = 'Konuşma hızı: ' + speechRate.toFixed(1) + 'x';
+    return true;
+  }
+  if(['yavaş konuş','daha yavaş konuş','hızını azalt'].some(p => s.includes(p))){
+    setRate(speechRate - 0.2);
+    statusEl.textContent = 'Konuşma hızı: ' + speechRate.toFixed(1) + 'x';
+    return true;
+  }
+  if(['komutlar','neler yapabilirsin','yardım'].some(p => s.includes(p))){
+    const helpText = 'Şunları söyleyebilirsin: tekrar oynat, değiştir, sürekli dinlemeyi aç, sürekli dinlemeyi kapat, hızlı konuş, yavaş konuş.';
+    statusEl.textContent = helpText;
+    speak(helpText, 'tr-TR', 'tr');
+    return true;
+  }
+  return false;
+}
+
+function updateLabels(){
+  srcLabel.textContent = byId(srcSelect.value)?.name || '';
+  const dst = byId(dstSelect.value);
+  dstLabel.textContent = dst ? dst.name : 'Hedef dil seç';
+}
+updateLabels();
+srcSelect.addEventListener('change', updateLabels);
+dstSelect.addEventListener('change', () => {
+  updateLabels();
+  if(dstSelect.value) statusEl.textContent = 'Konuşmak için mikrofona bas';
+});
+
+swapBtn.addEventListener('click', () => {
+  if(!dstSelect.value) return; // hedef dil seçilmeden yön değiştirilemez
+  const a = srcSelect.value;
+  srcSelect.value = dstSelect.value;
+  dstSelect.value = a;
+  updateLabels();
+  statusEl.textContent = 'Konuşmak için mikrofona bas';
+});
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognizer = null;
+if (SpeechRecognition) {
+  recognizer = new SpeechRecognition();
+  recognizer.interimResults = false;
+  recognizer.maxAlternatives = 1;
+}
+
+// --- Çeviri: Google Translate'in ücretsiz/anahtarsız uç noktası (130+ dil, MyMemory'den çok daha geniş) ---
+// Ana servis çalışmazsa (ağ hatası, engelleme vb.) otomatik olarak MyMemory'ye düşer.
+async function translateViaGoogle(text, from, to){
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${encodeURIComponent(from)}&tl=${encodeURIComponent(to)}&dt=t&q=${encodeURIComponent(text)}`;
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('google translate hatası');
+  const data = await res.json();
+  if(Array.isArray(data) && Array.isArray(data[0])){
+    return data[0].map(seg => seg[0] || '').join('');
+  }
+  throw new Error('boş yanıt');
+}
+
+async function translateViaMyMemory(text, from, to){
+  const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`;
+  const res = await fetch(url);
+  const data = await res.json();
+  return data?.responseData?.translatedText || '';
+}
+
+async function translateText(text, from, to){
+  try{
+    const result = await translateViaGoogle(text, from, to);
+    if(result) return result;
+    throw new Error('boş sonuç');
+  }catch(e){
+    return translateViaMyMemory(text, from, to);
+  }
+}
+
+let cachedVoices = [];
+function loadVoices(){
+  cachedVoices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+  return cachedVoices;
+}
+if('speechSynthesis' in window){
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function pickVoice(langCode){
+  let voices = cachedVoices.length ? cachedVoices : loadVoices();
+  if(!voices.length) return null;
+  const base = langCode.split('-')[0].toLowerCase();
+  // tam eşleşme (örn. de-DE)
+  let v = voices.find(v => v.lang.toLowerCase() === langCode.toLowerCase());
+  if(v) return v;
+  // dil kodu eşleşmesi (örn. de-*)
+  v = voices.find(v => v.lang.toLowerCase().startsWith(base));
+  if(v) return v;
+  // bazı tarayıcılar farklı ayraç kullanabiliyor (de_DE gibi)
+  v = voices.find(v => v.lang.toLowerCase().replace('_','-').startsWith(base));
+  return v || null;
+}
+
+// --- Google Translate TTS yedeği (yerel ses paketi olmayan diller için) ---
+// Tarayıcıda/işletim sisteminde o dil için ses yoksa (Hintçe, Japonca,
+// Çince'de sık görülen bir durum), internet üzerinden çalışan bu servisle
+// otomatik olarak seslendirme yapılır. Kurulum gerekmez.
+function splitForTTS(text, maxLen){
+  const words = text.split(' ');
+  const chunks = [];
+  let cur = '';
+  for(const w of words){
+    if((cur + ' ' + w).trim().length > maxLen){
+      if(cur) chunks.push(cur.trim());
+      cur = w;
+    }else{
+      cur = (cur + ' ' + w).trim();
+    }
+  }
+  if(cur) chunks.push(cur.trim());
+  return chunks.length ? chunks : [text];
+}
+
+// Tarayıcının otomatik oynatma kısıtlamasını aşmak için: kullanıcı bir kez
+// (mikrofona ya da çevir'e) bastığı anda sessiz bir ses çalıp bırakıyoruz.
+// Bu, o sekmede sesin "kilidini açar" ve sonraki play() çağrıları (arka planda
+// çeviri/ağ gecikmesinden sonra bile) tarayıcı tarafından engellenmez.
+let audioUnlocked = false;
+const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+function unlockAudio(){
+  if(audioUnlocked) return;
+  try{
+    const a = new Audio(SILENT_WAV);
+    a.volume = 0;
+    const p = a.play();
+    if(p && p.then){
+      p.then(() => { audioUnlocked = true; }).catch(() => {});
+    }else{
+      audioUnlocked = true;
+    }
+  }catch(e){}
+  // speechSynthesis için de aynı şekilde: boş bir utterance ile kilidi aç
+  if('speechSynthesis' in window){
+    try{
+      const u = new SpeechSynthesisUtterance('');
+      u.volume = 0;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+}
+
+// --- 3. katman yedek: StreamElements (Amazon Polly sesleri) — Google TTS bu dili
+// desteklemiyorsa devreye girer. Anahtarsız, ücretsiz bir servis.
+const POLLY_VOICES = {
+  ca:'Arlet', cy:'Gwyneth', da:'Mads', nl:'Ruben', en:'Joanna', fr:'Mathieu',
+  de:'Vicki', hi:'Aditi', is:'Karl', it:'Giorgio', ja:'Takumi', ko:'Seoyeon',
+  no:'Liv', pl:'Jacek', pt:'Ines', 'pt-BR':'Camila', ro:'Carmen', ru:'Maxim',
+  es:'Enrique', sv:'Astrid', tr:'Filiz', 'zh-CN':'Zhiyu'
+};
+
+function speakViaStreamElements(text, mmCode, langName){
+  return new Promise((resolve) => {
+    const voice = POLLY_VOICES[mmCode];
+    if(!voice){ debugLog(`Polly: '${mmCode}' için ses yok, atlanıyor`); resolve(false); return; }
+    debugLog(`Polly (${voice}) deneniyor: "${text.slice(0,40)}..."`);
+    const url = `https://api.streamelements.com/kappa/v2/speech?voice=${voice}&text=${encodeURIComponent(text.slice(0,500))}`;
+    const audio = new Audio(url);
+    let done = false;
+    const finish = (ok, why) => { if(done) return; done = true; debugLog(`Polly: ${ok ? 'BAŞARILI' : 'BAŞARISIZ'} (${why})`); resolve(ok); };
+    audio.onended = () => finish(true, 'onended');
+    audio.onerror = (e) => finish(false, 'onerror: ' + (audio.error ? audio.error.code : '?'));
+    const p = audio.play();
+    if(p && p.catch) p.catch((err) => finish(false, 'play() reddedildi: ' + err.name));
+    setTimeout(() => finish(false, 'zaman aşımı 6sn'), 6000);
+  });
+}
+
+// Google'ın eski TTS uç noktası bazı dillerde farklı/eski kod bekliyor
+// (örn. İbranice için ISO 639-1 'he' değil, eski Google kodu 'iw' gerekiyor).
+const GOOGLE_TTS_CODE_MAP = { he:'iw', 'pt-BR':'pt' };
+
+// İki farklı Google TTS uç noktası deniyoruz: 'gtx' (translate.googleapis.com)
+// daha güncel ve çoğu ağda/istekte daha az bloklanıyor; eski 'tw-ob' uç noktası
+// (translate.google.com) artık sık sık captcha/hata sayfası döndürüp tarayıcıda
+// "desteklenmeyen medya" (MediaError kod 4) hatası olarak görünüyor. Bir parça
+// bir uç noktada başarısız olursa, sonraki parçaya geçmeden diğerini deniyoruz.
+function buildGoogleTTSUrl(gCode, chunk, chunkIdx, totalChunks, endpoint){
+  const q = encodeURIComponent(chunk);
+  const tl = encodeURIComponent(gCode);
+  if(endpoint === 'gtx'){
+    return `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${tl}&q=${q}`;
+  }
+  return `https://translate.google.com/translate_tts?ie=UTF-8&idx=${chunkIdx}&total=${totalChunks}&textlen=${chunk.length}&client=tw-ob&tl=${tl}&q=${q}`;
+}
+
+function speakViaGoogleTTS(text, mmCode, langName, attempt){
+  return new Promise((resolve) => {
+    const gCode = GOOGLE_TTS_CODE_MAP[mmCode] || mmCode;
+    if(!attempt) debugLog(`Google TTS (tl=${gCode}) deneniyor: "${text.slice(0,40)}..."`);
+    const chunks = splitForTTS(text, 190);
+    const endpoints = ['gtx', 'tw-ob'];
+    let i = 0;
+    let anySucceeded = false;
+    const playChunk = (chunkIdx, chunk, endpointIdx) => {
+      const endpoint = endpoints[endpointIdx];
+      const url = buildGoogleTTSUrl(gCode, chunk, chunkIdx, chunks.length, endpoint);
+      const audio = new Audio(url);
+      let chunkDone = false;
+      const timer = setTimeout(() => {
+        debugLog(`Google TTS (${endpoint}): parça ${chunkIdx+1}/${chunks.length} zaman aşımı (7sn)`);
+        tryNextEndpointOrChunk();
+      }, 7000); // ağ takılırsa sonsuza dek beklemeyelim
+      function settle(){
+        if(chunkDone) return;
+        chunkDone = true;
+        clearTimeout(timer);
+      }
+      function tryNextEndpointOrChunk(){
+        settle();
+        if(endpointIdx + 1 < endpoints.length){
+          // aynı parçayı diğer uç noktayla dene
+          playChunk(chunkIdx, chunk, endpointIdx + 1);
+        } else {
+          // bu parça için tüm uç noktalar denendi, sıradaki parçaya geç
+          i = chunkIdx + 1;
+          playNext();
+        }
+      }
+      audio.onended = () => { anySucceeded = true; settle(); i = chunkIdx + 1; playNext(); };
+      audio.onerror = () => {
+        debugLog(`Google TTS (${endpoint}): parça ${chunkIdx+1}/${chunks.length} hata (kod: ${audio.error ? audio.error.code : '?'})`);
+        tryNextEndpointOrChunk();
+      };
+      const playPromise = audio.play();
+      if(playPromise && playPromise.catch){
+        playPromise.catch((err) => {
+          if(chunkDone) return;
+          debugLog(`Google TTS (${endpoint}): play() reddedildi (${err.name}), ${!attempt ? 'kilit açılıp tekrar denenecek' : 'pes ediliyor'}`);
+          settle();
+          if(!attempt){
+            unlockAudio();
+            setTimeout(() => {
+              speakViaGoogleTTS(text, mmCode, langName, true).then(resolve);
+            }, 150);
+          } else {
+            tryNextEndpointOrChunk();
+          }
+        });
+      }
+    };
+    const playNext = () => {
+      if(i >= chunks.length){
+        debugLog(`Google TTS: ${anySucceeded ? 'BAŞARILI' : 'BAŞARISIZ'} (tüm parçalar bitti)`);
+        resolve(anySucceeded);
+        return;
+      }
+      const chunkIdx = i;
+      const chunk = chunks[chunkIdx];
+      playChunk(chunkIdx, chunk, 0);
+    };
+    playNext();
+  });
+}
+
+function speakViaLocalVoice(text, langCode){
+  return new Promise((resolve) => {
+    if(!('speechSynthesis' in window)){ debugLog('Yerel ses: speechSynthesis desteklenmiyor'); resolve(false); return; }
+    if(!cachedVoices.length) loadVoices();
+    const voice = pickVoice(langCode);
+    if(!voice){ debugLog(`Yerel ses: '${langCode}' için cihazda ses paketi bulunamadı (toplam ${cachedVoices.length} ses yüklü)`); resolve(false); return; }
+    debugLog(`Yerel ses (${voice.name} / ${voice.lang}) deneniyor`);
+
+    let done = false;
+    const finish = (ok, why) => { if(done) return; done = true; debugLog(`Yerel ses: ${ok ? 'BAŞARILI' : 'BAŞARISIZ'} (${why})`); resolve(ok); };
+
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.voice = voice;
+    utter.lang = voice.lang;
+    utter.rate = speechRate;
+    utter.onstart = () => finish(true, 'onstart');
+    utter.onerror = (e) => finish(false, 'onerror: ' + e.error);
+    utter.onend = () => finish(true, 'onend');
+    setTimeout(() => {
+      try{ window.speechSynthesis.speak(utter); }
+      catch(e){ finish(false, 'speak() hatası: ' + e.message); }
+    }, 60);
+    setTimeout(() => finish(false, 'zaman aşımı 2sn'), 2000);
+  });
+}
+
+// Ana seslendirme akışı: 1) Google TTS (ağ üzerinden gerçek ses dosyası — tarayıcı
+// motoruna bağımlı değil, en güvenilir yöntem)  2) StreamElements/Polly  3) tarayıcının
+// yerel sesi (son çare). Her adım bir öncekinin gerçekten başarısız olduğu durumda devreye girer.
+async function speak(text, langCode, mmCode, retry, langName){
+  if(!text) return;
+  debugLog(`=== speak() çağrıldı: dil=${langName||langCode}, mm=${mmCode} ===`);
+
+  const googleOk = await speakViaGoogleTTS(text, mmCode, langName);
+  if(googleOk) return;
+
+  const pollyOk = await speakViaStreamElements(text, mmCode, langName);
+  if(pollyOk) return;
+
+  const localOk = await speakViaLocalVoice(text, langCode);
+  if(localOk) return;
+
+  // Üç katman da başarısız oldu — kullanıcıyı sessizce bırakma, kısa bir bilgi ver.
+  debugLog('speak(): tüm yöntemler başarısız, kullanıcıya bilgi veriliyor');
+  const prevStatus = statusEl.textContent;
+  statusEl.textContent = `${langName || langCode} için seslendirme şu an yapılamadı`;
+  setTimeout(() => {
+    if(statusEl.textContent.includes('seslendirme şu an yapılamadı')){
+      statusEl.textContent = dstSelect.value ? 'Konuşmak için mikrofona bas' : prevStatus;
+    }
+  }, 3000);
+}
+
+replayBtn.addEventListener('click', () => {
+  if(lastTranslation.text) speak(lastTranslation.text, lastTranslation.lang, lastTranslation.mm, false, lastTranslation.name);
+});
+
+if(!recognizer){
+  statusEl.textContent = 'Bu tarayıcı ses tanımayı desteklemiyor. Chrome dene.';
+  micBtn.disabled = true;
+}
+
+let manualStop = false;
+
+// Mikrofon ve yazarak-çevir için ortak akış: metni çevir, panelleri güncelle, seslendir
+async function processTranslation(said){
+  if(tryHandleCommand(said)) return;
+
+  const src = byId(srcSelect.value);
+  const dst = byId(dstSelect.value);
+
+  srcText.textContent = said;
+  statusEl.textContent = 'Çevriliyor...';
+
+  try{
+    const translated = await translateText(said, src.mm, dst.mm);
+    dstText.textContent = translated;
+    lastTranslation = { text: translated, lang: dst.speech, mm: dst.mm, name: dst.name };
+    statusEl.textContent = 'Seslendiriliyor...';
+    speak(translated, dst.speech, dst.mm, false, dst.name);
+    statusEl.textContent = 'Konuşmak için mikrofona bas';
+  }catch(e){
+    statusEl.textContent = 'Çeviri hatası, tekrar dene.';
+  }
+}
+
+micBtn.addEventListener('click', () => {
+  if(!recognizer) return;
+  unlockAudio();
+
+  // dinliyorken tekrar basılırsa elle durdur
+  if(isListening){
+    manualStop = true;
+    recognizer.stop();
+    return;
+  }
+
+  if(!dstSelect.value){
+    statusEl.textContent = 'Önce hedef dili seç';
+    return;
+  }
+
+  const src = byId(srcSelect.value);
+
+  recognizer.lang = src.speech;
+  micBtn.classList.add('live');
+  micBtn.setAttribute('aria-label', 'Durdur');
+  statusEl.textContent = 'Dinliyorum... (durdurmak için tekrar bas)';
+  beep(880, 0.09);
+  srcText.textContent = '—';
+  dstText.textContent = '—';
+  manualStop = false;
+
+  try{
+    recognizer.start();
+    isListening = true;
+  }catch(err){
+    micBtn.classList.remove('live');
+    statusEl.textContent = 'Konuşmak için mikrofona bas';
+    return;
+  }
+
+  recognizer.onresult = async (event) => {
+    manualStop = false; // sonuç geldi, bu artık manuel durdurma değil
+    recognizer.stop();
+    isListening = false;
+    micBtn.classList.remove('live');
+    micBtn.disabled = true;
+    beep(440, 0.07);
+
+    const said = event.results[0][0].transcript;
+    try{
+      await processTranslation(said);
+    }finally{
+      micBtn.disabled = false;
+      if(continuousMode && !manualStop){
+        setTimeout(() => { if(!isListening) micBtn.click(); }, 500);
+      }
+    }
+  };
+
+  recognizer.onerror = (e) => {
+    isListening = false;
+    micBtn.classList.remove('live');
+    if(e.error === 'no-speech'){
+      statusEl.textContent = 'Ses algılanamadı, tekrar dene';
+      if(continuousMode && !manualStop){
+        setTimeout(() => { if(!isListening) micBtn.click(); }, 500);
+      }
+    }else if(e.error === 'network'){
+      statusEl.textContent = 'Ağ hatası, tekrar dene';
+    }else{
+      statusEl.textContent = 'Hata: ' + e.error + ' — tekrar dene';
+    }
+  };
+
+  recognizer.onend = () => {
+    isListening = false;
+    micBtn.classList.remove('live');
+    micBtn.setAttribute('aria-label', 'Konuşmayı başlat');
+    if(manualStop){
+      statusEl.textContent = 'Durduruldu — mikrofona bas';
+      manualStop = false;
+    }
+  };
+});
+
+// --- Yazarak çevirme ---
+const typeInput = document.getElementById('typeInput');
+const typeBtn = document.getElementById('typeBtn');
+
+function submitTyped(){
+  unlockAudio();
+  if(!dstSelect.value){
+    statusEl.textContent = 'Önce hedef dili seç';
+    return;
+  }
+  const said = typeInput.value.trim();
+  if(!said) return;
+  typeInput.value = '';
+  processTranslation(said);
+}
+
+typeBtn.addEventListener('click', submitTyped);
+typeInput.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter'){
+    e.preventDefault();
+    submitTyped();
+  }
+});
+</script>
+</body>
+</html>
