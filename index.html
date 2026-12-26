@@ -1108,5 +1108,64 @@ typeInput.addEventListener('keydown', (e) => {
   }
 });
 </script>
+<style>
+.lang-select{position:relative}
+.dd-btn{flex:1;min-width:0;background:none;border:none;color:var(--text);font:600 14.5px inherit;font-family:inherit;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0}
+.dd-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-btn svg.dd-caret{width:14px;height:14px;color:var(--muted);flex:none;transition:transform .15s}
+.lang-select.open .dd-caret{transform:rotate(180deg)}
+.lang-select.open{border-color:var(--accent)}
+.dd-pop{position:absolute;left:-1px;right:-1px;top:calc(100% + 6px);z-index:200;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:0 18px 40px rgba(0,0,0,.6);display:none;overflow:hidden;min-width:220px}
+.lang-select.open .dd-pop{display:block}
+.dd-search{width:100%;box-sizing:border-box;background:var(--panel-2);border:none;border-bottom:1px solid var(--line-soft);color:var(--text);font:500 14px inherit;font-family:inherit;padding:12px 14px;outline:none}
+.dd-search::placeholder{color:var(--muted-2)}
+.dd-list{max-height:min(320px,50vh);overflow-y:auto;padding:6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.dd-item{padding:10px 12px;border-radius:10px;font-size:14px;color:var(--text);cursor:pointer}
+.dd-item:hover,.dd-item.act{background:var(--accent-soft)}
+.dd-item.sel{color:var(--accent);font-weight:600}
+.dd-empty{padding:14px;color:var(--muted);font-size:13px;text-align:center}
+</style>
+<script>
+(function(){
+document.querySelectorAll('.lang-select select').forEach(function(sel){
+  var box = sel.parentElement;
+  sel.style.display='none';
+  var btn = document.createElement('button'); btn.type='button'; btn.className='dd-btn';
+  btn.innerHTML = '<span></span><svg class="dd-caret" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var pop = document.createElement('div'); pop.className='dd-pop';
+  var inp = document.createElement('input'); inp.className='dd-search'; inp.type='text'; inp.placeholder='Dil ara…'; inp.autocomplete='off';
+  var list = document.createElement('div'); list.className='dd-list';
+  pop.appendChild(inp); pop.appendChild(list);
+  box.appendChild(btn); box.appendChild(pop);
+  var lab = btn.firstChild;
+  function sync(){ var o = sel.options[sel.selectedIndex]; lab.textContent = o ? o.text : ''; }
+  function build(q){
+    list.innerHTML=''; q=(q||'').toLocaleLowerCase('tr'); var n=0;
+    Array.prototype.forEach.call(sel.options,function(o){
+      if(o.disabled || !o.value) return;
+      if(q && o.text.toLocaleLowerCase('tr').indexOf(q)<0) return;
+      var d=document.createElement('div'); d.className='dd-item'+(o.value===sel.value?' sel':''); d.textContent=o.text; d.dataset.v=o.value;
+      d.addEventListener('click',function(){ sel.value=o.value; sel.dispatchEvent(new Event('change',{bubbles:true})); close(); });
+      list.appendChild(d); n++;
+    });
+    if(!n){ var e=document.createElement('div'); e.className='dd-empty'; e.textContent='Sonuç yok'; list.appendChild(e); }
+    var s=list.querySelector('.sel'); if(s) s.scrollIntoView({block:'center'});
+  }
+  function open(){ document.querySelectorAll('.lang-select.open').forEach(function(x){x.classList.remove('open');}); box.classList.add('open'); inp.value=''; build(''); if(window.innerWidth>700) inp.focus(); }
+  function close(){ box.classList.remove('open'); }
+  btn.addEventListener('click',function(e){ e.stopPropagation(); box.classList.contains('open')?close():open(); });
+  box.addEventListener('click',function(e){ if(e.target===box||e.target.tagName==='svg') btn.click(); });
+  inp.addEventListener('input',function(){ build(inp.value); });
+  inp.addEventListener('keydown',function(e){
+    if(e.key==='Escape') close();
+    if(e.key==='Enter'){ var f=list.querySelector('.dd-item'); if(f) f.click(); }
+  });
+  pop.addEventListener('click',function(e){ e.stopPropagation(); });
+  document.addEventListener('click',close);
+  sel.addEventListener('change',sync);
+  setInterval(sync,300); sync();
+});
+})();
+</script>
 </body>
 </html>
