@@ -362,7 +362,7 @@
   <div class="panels">
     <div class="panel in">
       <div class="k"><span>ALGILANAN</span> <b id="srcLabel"></b></div>
-      <div class="txt" id="srcText">—</div>
+      <div class="txt" id="srcText" dir="auto">—</div>
     </div>
     <div class="panel out">
       <div class="k">
@@ -372,7 +372,7 @@
           tekrar oynat
         </button>
       </div>
-      <div class="txt" id="dstText">—</div>
+      <div class="txt" id="dstText" dir="auto">—</div>
     </div>
   </div>
 
@@ -437,8 +437,88 @@ const LANGUAGES = [
   { id:'uk',    name:'Ukraynaca',              speech:'uk-UA',    mm:'uk' },
   { id:'ur',    name:'Urduca',                 speech:'ur-PK',    mm:'ur' },
   { id:'vi',    name:'Vietnamca',              speech:'vi-VN',    mm:'vi' },
-  { id:'el',    name:'Yunanca',                speech:'el-GR',    mm:'el' }
+  { id:'el',    name:'Yunanca',                speech:'el-GR',    mm:'el' },
+  { id:'ar', name:'Arapça', speech:'ar-SA', mm:'ar' },
+  { id:'fa', name:'Farsça', speech:'fa-IR', mm:'fa' },
+  { id:'az', name:'Azerbaycanca', speech:'az-AZ', mm:'az' },
+  { id:'kk', name:'Kazakça', speech:'kk-KZ', mm:'kk' },
+  { id:'uz', name:'Özbekçe', speech:'uz-UZ', mm:'uz' },
+  { id:'ka', name:'Gürcüce', speech:'ka-GE', mm:'ka' },
+  { id:'hy', name:'Ermenice', speech:'hy-AM', mm:'hy' },
+  { id:'ca', name:'Katalanca', speech:'ca-ES', mm:'ca' },
+  { id:'eu', name:'Baskça', speech:'eu-ES', mm:'eu' },
+  { id:'gl', name:'Galiçyaca', speech:'gl-ES', mm:'gl' },
+  { id:'mt', name:'Maltaca', speech:'mt-MT', mm:'mt' },
+  { id:'mk', name:'Makedonca', speech:'mk-MK', mm:'mk' },
+  { id:'sl', name:'Slovence', speech:'sl-SI', mm:'sl' },
+  { id:'be', name:'Belarusça', speech:'be-BY', mm:'be' },
+  { id:'ga', name:'İrlandaca', speech:'ga-IE', mm:'ga' },
+  { id:'eo', name:'Esperanto', speech:'eo', mm:'eo' },
+  { id:'la', name:'Latince', speech:'la', mm:'la' },
+  { id:'mn', name:'Moğolca', speech:'mn-MN', mm:'mn' },
+  { id:'ku', name:'Kürtçe (Kurmanci)', speech:'ku', mm:'ku' },
+  { id:'ckb', name:'Kürtçe (Sorani)', speech:'ckb', mm:'ckb' },
+  { id:'ps', name:'Peştuca', speech:'ps-AF', mm:'ps' },
+  { id:'am', name:'Amharca', speech:'am-ET', mm:'am' },
+  { id:'so', name:'Somalice', speech:'so-SO', mm:'so' },
+  { id:'ha', name:'Hausa', speech:'ha-NG', mm:'ha' },
+  { id:'ig', name:'İgbo', speech:'ig-NG', mm:'ig' },
+  { id:'yo', name:'Yorubaca', speech:'yo-NG', mm:'yo' },
+  { id:'zu', name:'Zuluca', speech:'zu-ZA', mm:'zu' },
+  { id:'xh', name:'Xhosa', speech:'xh-ZA', mm:'xh' },
+  { id:'mg', name:'Malgaşça', speech:'mg-MG', mm:'mg' },
+  { id:'lo', name:'Laoca', speech:'lo-LA', mm:'lo' },
+  { id:'tg', name:'Tacikçe', speech:'tg-TJ', mm:'tg' },
+  { id:'ky', name:'Kırgızca', speech:'ky-KG', mm:'ky' },
+  { id:'tk', name:'Türkmence', speech:'tk-TM', mm:'tk' },
+  { id:'ug', name:'Uygurca', speech:'ug-CN', mm:'ug' },
+  { id:'sd', name:'Sindhi', speech:'sd-PK', mm:'sd' },
+  { id:'ht', name:'Haiti Kreyolu', speech:'ht-HT', mm:'ht' },
+  { id:'haw', name:'Hawaii dili', speech:'haw', mm:'haw' },
+  { id:'lb', name:'Lüksemburgca', speech:'lb-LU', mm:'lb' },
+  { id:'fy', name:'Frizce', speech:'fy-NL', mm:'fy' },
+  { id:'gd', name:'İskoç Galcesi', speech:'gd-GB', mm:'gd' },
+  { id:'co', name:'Korsikaca', speech:'co', mm:'co' },
+  { id:'st', name:'Sesotho', speech:'st-ZA', mm:'st' },
+  { id:'sn', name:'Shona', speech:'sn-ZW', mm:'sn' },
+  { id:'su', name:'Sundaca', speech:'su-ID', mm:'su' },
+  { id:'jv', name:'Cavaca', speech:'jv-ID', mm:'jv' },
+  { id:'ceb', name:'Cebuano', speech:'ceb-PH', mm:'ceb' },
+  { id:'hmn', name:'Hmong', speech:'hmn', mm:'hmn' },
+  { id:'or', name:'Odia', speech:'or-IN', mm:'or' },
+  { id:'as', name:'Assamca', speech:'as-IN', mm:'as' },
+  { id:'tt', name:'Tatarca', speech:'tt-RU', mm:'tt' },
+  { id:'yi', name:'Yidiş', speech:'yi', mm:'yi' },
+  { id:'ny', name:'Çiçeva', speech:'ny-MW', mm:'ny' },
+  { id:'sm', name:'Samoaca', speech:'sm-WS', mm:'sm' },
+  { id:'mi', name:'Maori', speech:'mi-NZ', mm:'mi' },
+  { id:'rw', name:'Kinyarvanda', speech:'rw-RW', mm:'rw' },
+  { id:'ti', name:'Tigrinya', speech:'ti-ET', mm:'ti' },
+  { id:'wo', name:'Wolof', speech:'wo-SN', mm:'wo' },
+  { id:'bho', name:'Bhojpuri', speech:'bho-IN', mm:'bho' },
+  { id:'dv', name:'Divehi', speech:'dv-MV', mm:'dv' },
+  { id:'gom', name:'Konkani', speech:'gom-IN', mm:'gom' },
+  { id:'ln', name:'Lingala', speech:'ln-CD', mm:'ln' },
+  { id:'lg', name:'Luganda', speech:'lg-UG', mm:'lg' },
+  { id:'om', name:'Oromo', speech:'om-ET', mm:'om' },
+  { id:'ay', name:'Aymara', speech:'ay-BO', mm:'ay' },
+  { id:'qu', name:'Keçuva', speech:'qu-PE', mm:'qu' },
+  { id:'gn', name:'Guarani', speech:'gn-PY', mm:'gn' },
+  { id:'doi', name:'Dogri', speech:'doi-IN', mm:'doi' },
+  { id:'mai', name:'Maithili', speech:'mai-IN', mm:'mai' },
+  { id:'mni', name:'Manipuri', speech:'mni-IN', mm:'mni' },
+  { id:'sa', name:'Sanskritçe', speech:'sa-IN', mm:'sa' },
+  { id:'tn', name:'Setsvana', speech:'tn-ZA', mm:'tn' },
+  { id:'ts', name:'Tsonga', speech:'ts-ZA', mm:'ts' },
+  { id:'ak', name:'Akan', speech:'ak-GH', mm:'ak' },
+  { id:'bm', name:'Bambara', speech:'bm-ML', mm:'bm' },
+  { id:'ee', name:'Ewe', speech:'ee-GH', mm:'ee' },
+  { id:'kri', name:'Krio', speech:'kri', mm:'kri' },
+  { id:'lus', name:'Mizo', speech:'lus-IN', mm:'lus' },
+  { id:'nso', name:'Kuzey Sotho', speech:'nso-ZA', mm:'nso' }
 ];
+// Listeyi Türkçe alfabeye göre sırala
+LANGUAGES.sort((a,b)=>a.name.localeCompare(b.name,'tr'));
 const byId = id => LANGUAGES.find(l => l.id === id);
 
 const srcSelect = document.getElementById('srcLang');
@@ -870,6 +950,33 @@ if(!recognizer){
   statusEl.textContent = 'Bu tarayıcı ses tanımayı desteklemiyor. Chrome dene.';
   micBtn.disabled = true;
 }
+
+
+// --- Hedef dilin sesi bu cihazda gerçekten çalışıyor mu? Seçince kontrol edip kullanıcıya söyler ---
+const voiceProbe = {};
+function probeGoogleVoice(mm){
+  return new Promise(res=>{
+    const g = GOOGLE_TTS_CODE_MAP[mm] || mm;
+    const a = new Audio(); let d=false;
+    const f = ok => { if(d) return; d=true; try{a.src='';}catch(e){} res(ok); };
+    a.preload='auto'; a.onloadedmetadata=()=>f(a.duration>0.2); a.oncanplaythrough=()=>f(true); a.onerror=()=>f(false);
+    setTimeout(()=>f(false),5000);
+    a.src = buildGoogleTTSUrl(g,'a',0,1,'gtx');
+  });
+}
+async function checkDstVoice(){
+  const dst = byId(dstSelect.value); if(!dst) return;
+  statusEl.textContent = 'Ses kontrol ediliyor...';
+  let ok = false;
+  try{ loadVoices(); ok = !!pickVoice(dst.speech); }catch(e){}
+  if(!ok){
+    if(voiceProbe[dst.mm] === undefined) voiceProbe[dst.mm] = await probeGoogleVoice(dst.mm);
+    ok = voiceProbe[dst.mm];
+  }
+  if(byId(dstSelect.value) !== dst) return;
+  statusEl.textContent = ok ? 'Konuşmak için mikrofona bas' : dst.name + ' için bu cihazda ses yok: çeviri yazıyla gösterilir (cihaza ' + dst.name + ' ses paketi eklersen seslendirir)';
+}
+dstSelect.addEventListener('change', checkDstVoice);
 
 let manualStop = false;
 
